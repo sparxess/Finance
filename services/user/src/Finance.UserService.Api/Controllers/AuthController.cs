@@ -2,6 +2,7 @@
 using Finance.UserService.Application.Users.Commands;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -12,7 +13,7 @@ namespace Finance.UserService.Api.Controllers;
 public class AuthController(IMediator mediator) : ControllerBase
 {
     [HttpPost("register")]
-    public async Task<IActionResult> Register(
+    public async Task<IActionResult> RegisterAsync(
         RegisterUserCommand command,
         CancellationToken cancellationToken = default)
     {
@@ -21,7 +22,7 @@ public class AuthController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(
+    public async Task<IActionResult> LoginAsync(
         LoginCommand command,
         CancellationToken cancellationToken = default)
     {
@@ -31,7 +32,7 @@ public class AuthController(IMediator mediator) : ControllerBase
 
     [Authorize]
     [HttpPost("logout")]
-    public async Task<IActionResult> Logout(
+    public async Task<IActionResult> LogoutAsync(
         LogoutRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -44,5 +45,19 @@ public class AuthController(IMediator mediator) : ControllerBase
         await mediator.Send(logoutCommand, cancellationToken);
 
         return NoContent();
+    }
+
+    [HttpPost("refresh")]
+    public async Task<IActionResult> RefreshAsync(
+        RefreshRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var refreshCommand = new RefreshCommand 
+        { 
+            RefreshToken = request.RefreshToken
+        };
+        var response = await mediator.Send(refreshCommand, cancellationToken);
+
+        return Ok(response);
     }
 }

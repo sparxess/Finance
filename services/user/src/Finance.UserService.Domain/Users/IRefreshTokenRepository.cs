@@ -7,4 +7,6 @@ public interface IRefreshTokenRepository
     Task<RefreshToken?> GetActiveAsync(int userId, string token, CancellationToken cancellationToken);
 
     Task RevokeAsync(RefreshToken refreshToken, CancellationToken cancellationToken);
+
+    Task<RefreshToken?> GetActiveByTokenAsync(string token, CancellationToken cancellationToken);
 }

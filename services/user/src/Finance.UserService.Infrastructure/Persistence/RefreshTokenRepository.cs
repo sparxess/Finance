@@ -27,7 +27,6 @@ public class RefreshTokenRepository(UserDbContext dbContext) : IRefreshTokenRepo
         return result;
     }
         
-
     public async Task RevokeAsync(
         RefreshToken refreshToken,
         CancellationToken cancellationToken)
@@ -35,4 +34,17 @@ public class RefreshTokenRepository(UserDbContext dbContext) : IRefreshTokenRepo
         refreshToken.Revoke();
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<RefreshToken?> GetActiveByTokenAsync(
+        string token,
+        CancellationToken cancellationToken)
+    {
+        var result = await dbContext.RefreshTokens.FirstOrDefaultAsync(
+            refreshToken => refreshToken.Token == token 
+                            && refreshToken.RevokedAt == null 
+                            && refreshToken.ExpiresAt > DateTime.UtcNow,
+            cancellationToken);
+
+        return result;
+    }      
 }
