@@ -7,6 +7,7 @@ public class MigrationDbContext(DbContextOptions<MigrationDbContext> options) : 
 {
     public DbSet<UserEntity> Users => Set<UserEntity>();
     public DbSet<CurrencyEntity> Currencies => Set<CurrencyEntity>();
+    public DbSet<RefreshTokenEntity> RefreshTokens => Set<RefreshTokenEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +34,15 @@ public class MigrationDbContext(DbContextOptions<MigrationDbContext> options) : 
             b.HasKey(x => new { x.UserId, x.CurrencyId });
             b.HasOne<UserEntity>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             b.HasOne<CurrencyEntity>().WithMany().HasForeignKey(x => x.CurrencyId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RefreshTokenEntity>(b =>
+        {
+            b.ToTable("refresh_token");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Token).HasMaxLength(256).IsRequired();
+            b.HasIndex(x => x.Token).IsUnique();
+            b.HasOne<UserEntity>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
